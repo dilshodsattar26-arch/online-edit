@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoCreator - Online Video Editor</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-dark: #0a0a0f;
+  --bg-panel: #12121a;
+  --bg-card: #1a1a2e;
+  --bg-hover: #252540;
+  --accent: #6c5ce7;
+  --accent2: #a29bfe;
+  --accent3: #00cec9;
+  --text: #e0e0e0;
+  --text-dim: #888;
+  --border: #2a2a3e;
+  --danger: #ff6b6b;
+  --success: #00b894;
+  --warning: #fdcb6e;
+}
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+  user-select: none;
+}
+
+/* ===== HEADER ===== */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 52px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  -webkit-text-fill-color: white;
+  position: relative;
+  overflow: hidden;
+}
+.logo-icon::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 10px solid white;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  margin-left: 3px;
+}
+.logo-icon::before {
+  content: '';
+  position: absolute;
+  right: 6px;
+  width: 3px;
+  height: 14px;
+  background: white;
+  border-radius: 2px;
+}
+.header-actions { display: flex; gap: 8px; }
+.btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #8b7cf7);
+  color: white;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(108,92,231,0.4); }
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--bg-hover); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { box-shadow: 0 4px 15px rgba(0,184,148,0.4); }
+.btn-sm { padding: 5px 12px; font-size: 11px; }
+
+/* ===== MAIN LAYOUT ===== */
+.main {
+  display: flex;
+  height: calc(100vh - 52px);
+}
+
+/* ===== LEFT SIDEBAR ===== */
+.sidebar-left {
+  width: 72px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 4px;
+}
+.tool-btn {
+  width: 52px;
+  height: 52px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10px;
+  transition: all 0.2s;
+}
+.tool-btn:hover { background: var(--bg-hover); color: var(--text); }
+.tool-btn.active { background: var(--accent); color: white; }
+.tool-btn svg { width: 22px; height: 22px; }
+
+/* ===== PANEL ===== */
+.panel {
+  width: 300px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  display: none;
+}
+.panel.active { display: block; }
+.panel-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.panel-body { padding: 16px; }
+.panel-section {
+  margin-bottom: 20px;
+}
+.panel-section h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+/* ===== FORM CONTROLS ===== */
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.form-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.form-group input[type="text"],
+.form-group input[type="number"],
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent);
+}
+.form-group input[type="color"] {
+  width: 40px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: transparent;
+}
+.color-row { display: flex; align-items: center; gap: 10px; }
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row span { min-width: 35px; text-align: right; font-size: 12px; color: var(--accent2); }
+
+/* ===== CENTER AREA ===== */
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ===== PREVIEW ===== */
+.preview-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #08080d;
+  position: relative;
+  overflow: hidden;
+}
+.preview-container {
+  position: relative;
+  max-width: 90%;
+  max-height: 90%;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+#videoCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+}
+#mainVideo { display: none; }
+
+/* Drop Zone */
+.drop-zone {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  margin: 20px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--accent);
+  background: rgba(108,92,231,0.05);
+}
+.drop-zone svg { width: 64px; height: 64px; color: var(--text-dim); }
+.drop-zone p { color: var(--text-dim); font-size: 14px; }
+.drop-zone .browse { color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+/* ===== PLAYBACK CONTROLS ===== */
+.playback-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+}
+.play-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.play-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(108,92,231,0.5); }
+.time-display {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-family: monospace;
+  min-width: 100px;
+  text-align: center;
+}
+.speed-select {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* ===== TIMELINE ===== */
+.timeline-area {
+  height: 200px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.timeline-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-toolbar .btn-sm { padding: 4px 10px; font-size: 11px; }
+.timeline-zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.timeline-zoom input { width: 80px; }
+
+/* Timeline Tracks */
+.timeline-tracks {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  position: relative;
+}
+.timeline-ruler {
+  height: 28px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.ruler-marks {
+  display: flex;
+  height: 100%;
+  position: relative;
+}
+.ruler-mark {
+  position: absolute;
+  font-size: 9px;
+  color: var(--text-dim);
+  transform: translateX(-50%);
+}
+.ruler-mark::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 8px;
+  background: var(--border);
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.track-label {
+  width: 80px;
+  min-width: 80px;
+  padding: 0 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-panel);
+  height: 100%;
+  border-right: 1px solid var(--border);
+  position: sticky;
+  left: 0;
+  z-index: 5;
+}
+.track-content {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.track-clip {
+  position: absolute;
+  height: 36px;
+  top: 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 11px;
+  cursor: grab;
+  transition: box-shadow 0.2s;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.track-clip:hover { box-shadow: 0 0 10px rgba(108,92,231,0.3); }
+.track-clip.video-clip {
+  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+  color: white;
+}
+.track-clip.audio-clip {
+  background: linear-gradient(135deg, #00cec9, #55efc4);
+  color: #1a1a2e;
+}
+.track-clip.text-clip {
+  background: linear-gradient(135deg, #fdcb6e, #f39c12);
+  color: #1a1a2e;
+}
+.track-clip .clip-handle {
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 100%;
+  cursor: ew-resize;
+}
+.track-clip .clip-handle.left { left: 0; border-radius: 6px 0 0 6px; }
+.track-clip .clip-handle.right { right: 0; border-radius: 0 6px 6px 0; }
+.track-clip .clip-handle:hover { background: rgba(255,255,255,0.3); }
+
+/* Playhead */
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--danger);
+  z-index: 20;
+  pointer-events: none;
+}
+.playhead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  background: var(--danger);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* ===== RIGHT SIDEBAR ===== */
+.sidebar-right {
+  width: 260px;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+}
+.prop-section {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.prop-section h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+.prop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.prop-row label { font-size: 12px; color: var(--text-dim); }
+.prop-row input, .prop-row select {
+  width: 120px;
+  padding: 5px 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 12px;
+}
+.prop-row input[type="range"] { width: 120px; }
+
+/* ===== FILTERS GRID ===== */
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.filter-item {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-dim);
+  transition: all 0.2s;
+  background: var(--bg-card);
+}
+.filter-item:hover { border-color: var(--accent); color: var(--text); }
+.filter-item.active { border-color: var(--accent); background: rgba(108,92,231,0.15); color: var(--accent2); }
+.filter-icon { font-size: 20px; }
+
+/* ===== TRANSITIONS ===== */
+.transitions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.transition-item {
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  transition: all 0.2s;
+  background: var(--bg-card);
+}
+.transition-item:hover { border-color: var(--accent3); color: var(--text); }
+.transition-item.active { border-color: var(--accent3); background: rgba(0,206,201,0.1); }
+
+/* ===== TEXT TEMPLATES ===== */
+.text-templates { display: flex; flex-direction: column; gap: 8px; }
+.text-template {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg-card);
+}
+.text-template:hover { border-color: var(--warning); }
+.text-template h5 { font-size: 14px; margin-bottom: 2px; }
+.text-template p { font-size: 10px; color: var(--text-dim); }
+
+/* ===== STICKER/EMOJI ===== */
+.stickers-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.sticker-item {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg-card);
+}
+.sticker-item:hover { background: var(--bg-hover); transform: scale(1.1); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-panel);
+  border-radius: 16px;
+  padding: 24px;
+  min-width: 400px;
+  max-width: 500px;
+  border: 1px solid var(--border);
+}
+.modal h3 { margin-bottom: 16px; font-size: 18px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--bg-card);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+/* ===== CONTEXT MENU ===== */
+.context-menu {
+  position: fixed;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px;
+  min-width: 180px;
+  z-index: 1000;
+  display: none;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.context-menu.active { display: block; }
+.context-item {
+  padding: 8px 14px;
+  font-size: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.15s;
+}
+.context-item:hover { background: var(--bg-hover); }
+.context-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed;
+  bottom: 220px;
+  right: 20px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast-success { background: var(--success); color: white; }
+.toast-error { background: var(--danger); color: white; }
+.toast-info { background: var(--accent); color: white; }
+
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* ===== EXPORT MODAL ===== */
+.export-options { display: flex; flex-direction: column; gap: 12px; }
+.export-option {
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.export-option:hover { border-color: var(--accent); }
+.export-option.selected { border-color: var(--accent); background: rgba(108,92,231,0.1); }
+.export-option .icon { font-size: 28px; }
+.export-option .info h5 { font-size: 14px; margin-bottom: 2px; }
+.export-option .info p { font-size: 11px; color: var(--text-dim); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .panel { width: 250px; }
+  .sidebar-right { width: 220px; }
+}
+
+/* ===== ANIMATIONS ===== */
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== KEYFRAMES INDICATOR ===== */
+.keyframe-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--warning);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 15;
+}
+
+/* ===== LAYERS ===== */
+.layer-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 12px;
+}
+.layer-item:hover { background: var(--bg-hover); }
+.layer-item.active { background: rgba(108,92,231,0.2); border: 1px solid var(--accent); }
+.layer-item .layer-icon { font-size: 16px; }
+.layer-item .layer-name { flex: 1; }
+.layer-item .layer-actions { display: flex; gap: 4px; }
+.layer-item .layer-actions button {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: var(--bg-card);
+  color: var(--text-dim);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon"></div>
+    <span>VideoCreator</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span id="projectName" style="font-size:13px;color:var(--text-dim);">Yangi loyiha</span>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="undoAction()" title="Bekor qilish">↩ Qaytarish</button>
+      <button class="btn btn-secondary" onclick="redoAction()" title="Qaytarish">↪ Oldinga</button>
+      <button class="btn btn-secondary" onclick="showExportModal()">📥 Eksport</button>
+      <button class="btn btn-primary" onclick="renderAndExport()">🎬 Render</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT TOOLBAR -->
+  <div class="sidebar-left">
+    <button class="tool-btn active" data-panel="media" onclick="switchPanel('media', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+      Media
+    </button>
+    <button class="tool-btn" data-panel="text" onclick="switchPanel('text', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+      Matn
+    </button>
+    <button class="tool-btn" data-panel="filters" onclick="switchPanel('filters', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m12 2 3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7z"/></svg>
+      Filtrlar
+    </button>
+    <button class="tool-btn" data-panel="audio" onclick="switchPanel('audio', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      Audio
+    </button>
+    <button class="tool-btn" data-panel="stickers" onclick="switchPanel('stickers', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      Stikerlar
+    </button>
+    <button class="tool-btn" data-panel="transitions" onclick="switchPanel('transitions', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/><path d="M10 12h4"/></svg>
+      O'tishlar
+    </button>
+    <button class="tool-btn" data-panel="layers" onclick="switchPanel('layers', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Qatlamlar
+    </button>
+  </div>
+
+  <!-- PANELS -->
+  <!-- MEDIA PANEL -->
+  <div class="panel active" id="panel-media">
+    <div class="panel-header">
+      Media kutubxona
+      <button class="btn btn-sm btn-primary" onclick="document.getElementById('fileInput').click()">+ Qo'shish</button>
+    </div>
+    <div class="panel-body">
+      <div class="panel-section">
+        <h4>Video qo'shish</h4>
+        <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple style="display:none" onchange="handleFileUpload(event)">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>Fayllarni bu yerga tashlang</p>
+          <p class="browse">yoki tanlash uchun bosing</p>
+        </div>
+      </div>
+      <div class="panel-section">
+        <h4>Media elementlar</h4>
+        <div id="mediaList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEXT PANEL -->
+  <div class="panel" id="panel-text">
+    <div class="panel-header">Matn qo'shish</div>
+    <div class="panel-body">
+      <div class="panel-section">
+        <h4>Matn shablonlari</h4>
+        <div class="text-templates">
+          <div class="text-template" onclick="addText('Sarlavha', 36, '#ffffff')">
+            <h5 style="font-size:22px;">Aa</h5>
+            <p>Sarlavha</p>
+          </div>
+          <div class="text-template" onclick="addText('Kichik sarlavha', 24, '#a29bfe')">
+            <h5 style="font-size:16px;color:#a29bfe;">Aa</h5>
+            <p>Kichik sarlavha</p>
+          </div>
+          <div class="text-template" onclick="addText('Oddiy matn', 16, '#e0e0e0')">
+            <h5 style="font-size:14px;">Aa</h5>
+            <p>Oddiy matn</p>
+          </div>
+          <div class="text-template" onclick="addText('Subtitr', 20, '#fdcb6e')">
+            <h5 style="font-size:14px;color:#fdcb6e;">Aa</h5>
+            <p>Subtitr</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <h4>Matn sozlamalari</h4>
+        <div class="form-group">
+          <label>Matn</label>
+          <textarea id="textContent" rows="3" placeholder="Matningizni yozing...">Matn qo'shish</textarea>
+        </div>
+        <div class="form-group">
+          <label>Shrift o'lchami</label>
+          <input type="range" id="textSize" min="10" max="100" value="32" oninput="updateTextProp()">
+        </div>
+        <div class="form-group">
+          <label>Rang</label>
+          <div class="color-row">
+            <input type="color" id="textColor" value="#ffffff" oninput="updateTextProp()">
+            <span style="font-size:12px;" id="textColorVal">#ffffff</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Shrift turi</label>
+          <select id="textFont" onchange="updateTextProp()">
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Impact">Impact</option>
+            <option value="Comic Sans MS">Comic Sans MS</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Holat</label>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-secondary" id="btnBold" onclick="toggleBold()"><b>B</b></button>
+            <button class="btn btn-sm btn-secondary" id="btnItalic" onclick="toggleItalic()"><i>I</i></button>
+            <button class="btn btn-sm btn-secondary" id="btnStroke" onclick="toggleStroke()">S</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Animatsiya</label>
+          <select id="textAnim">
+            <option value="none">Yo'q</option>
+            <option value="fadeIn">Fade In</option>
+            <option value="slideUp">Slide Up</option>
+            <option value="slideLeft">Slide Left</option>
+            <option value="typewriter">Typewriter</option>
+            <option value="bounce">Bounce</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="applyTextToTimeline()">✓ Timelineda joylash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS PANEL -->
+  <div class="panel" id="panel-filters">
+    <div class="panel-header">Filtrlar va Effektlar</div>
+    <div class="panel-body">
+      <div class="panel-section">
+        <h4>Filtrlar</h4>
+        <div class="filters-grid">
+          <div class="filter-item active" onclick="applyFilter('none', this)">
+            <span class="filter-icon">🎬</span>
+            Asl
+          </div>
+          <div class="filter-item" onclick="applyFilter('grayscale(100%)', this)">
+            <span class="filter-icon">🖤</span>
+            Oq-qora
+          </div>
+          <div class="filter-item" onclick="applyFilter('sepia(100%)', this)">
+            <span class="filter-icon">🟤</span>
+            Sepia
+          </div>
+          <div class="filter-item" onclick="applyFilter('contrast(150%)', this)">
+            <span class="filter-icon">⚡</span>
+            Kontrast
+          </div>
+          <div class="filter-item" onclick="applyFilter('brightness(130%)', this)">
+            <span class="filter-icon">☀️</span>
+            Yorqin
+          </div>
+          <div class="filter-item" onclick="applyFilter('saturate(200%)', this)">
+            <span class="filter-icon">🌈</span>
+            To'yingan
+          </div>
+          <div class="filter-item" onclick="applyFilter('blur(3px)', this)">
+            <span class="filter-icon">🌫️</span>
+            Xira
+          </div>
+          <div class="filter-item" onclick="applyFilter('hue-rotate(90deg)', this)">
+            <span class="filter-icon">💜</span>
+            Rang aylantirish
+          </div>
+          <div class="filter-item" onclick="applyFilter('invert(100%)', this)">
+            <span class="filter-icon">🔄</span>
+            Invert
+          </div>
+          <div class="filter-item" onclick="applyFilter('contrast(120%) saturate(130%)', this)">
+            <span class="filter-icon">🎨</span>
+            Kinematik
+          </div>
+          <div class="filter-item" onclick="applyFilter('brightness(110%) contrast(90%) sepia(30%)', this)">
+            <span class="filter-icon">📷</span>
+            Vintage
+          </div>
+          <div class="filter-item" onclick="applyFilter('contrast(140%) brightness(80%) saturate(80%)', this)">
+            <span class="filter-icon">🌑</span>
+            Qorong'u
+          </div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <h4>Qo'lda sozlash</h4>
+        <div class="form-group">
+          <label>Yorqinlik</label>
+          <div class="range-row">
+            <input type="range" id="brightnessRange" min="0" max="200" value="100" oninput="updateCustomFilter()">
+            <span id="brightnessVal">100%</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Kontrast</label>
+          <div class="range-row">
+            <input type="range" id="contrastRange" min="0" max="200" value="100" oninput="updateCustomFilter()">
+            <span id="contrastVal">100%</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>To'yinish</label>
+          <div class="range-row">
+            <input type="range" id="saturateRange" min="0" max="200" value="100" oninput="updateCustomFilter()">
+            <span id="saturateVal">100%</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Rang aylantirish</label>
+          <div class="range-row">
+            <input type="range" id="hueRange" min="0" max="360" value="0" oninput="updateCustomFilter()">
+            <span id="hueVal">0°</span>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="resetFilters()" style="width:100%;">Filtrlarni tozalash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO PANEL -->
+  <div class="panel" id="panel-audio">
+    <div class="panel-header">Audio</div>
+    <div class="panel-body">
+      <div class="panel-section">
+        <h4>Audio qo'shish</h4>
+        <input type="file" id="audioInput" accept="audio/*" style="display:none" onchange="handleAudioUpload(event)">
+        <button class="btn btn-primary" style="width:100%;" onclick="document.getElementById('audioInput').click()">🎵 Audio fayl tanlash</button>
+      </div>
+      <div class="panel-section">
+        <h4>Ovoz sozlamalari</h4>
+        <div class="form-group">
+          <label>Asl video ovozi</label>
+          <div class="range-row">
+            <input type="range" id="videoVolume" min="0" max="100" value="100" oninput="updateVolume()">
+            <span id="videoVolumeVal">100%</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Qo'shimcha audio</label>
+          <div class="range-row">
+            <input type="range" id="audioVolume" min="0" max="100" value="80" oninput="updateAudioVolume()">
+            <span id="audioVolumeVal">80%</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <h4>Audio effektlar</h4>
+        <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:6px;" onclick="fadeInAudio()">📈 Fade In</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:6px;" onclick="fadeOutAudio()">📉 Fade Out</button>
+        <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:6px;" onclick="muteVideo()">🔇 Ovozni o'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKERS PANEL -->
+  <div class="panel" id="panel-stickers">
+    <div class="panel-header">Stikerlar va Emojilar</div>
+    <div class="panel-body">
+      <div class="panel-section">
+        <h4>Emojilar</h4>
+        <div class="stickers-grid">
+          <div class="sticker-item" onclick="addSticker('😀')">😀</div>
+          <div class="sticker-item" onclick="addSticker('😍')">😍</div>
+          <div class="sticker-item" onclick="addSticker('🔥')">🔥</div>
+          <div class="sticker-item" onclick="addSticker('❤️')">❤️</div>
+          <div class="sticker-item" onclick="addSticker('⭐')">⭐</div>
+          <div class="sticker-item" onclick="addSticker('🎉')">🎉</div>
+          <div class="sticker-item" onclick="addSticker('👍')">👍</div>
+          <div class="sticker-item" onclick="addSticker('💯')">💯</div>
+          <div class="sticker-item" onclick="addSticker('🎬')">🎬</div>
+          <div class="sticker-item" onclick="addSticker('🎵')">🎵</div>
+          <div class="sticker-item" onclick="addSticker('✨')">✨</div>
+          <div class="sticker-item" onclick="addSticker('💪')">💪</div>
+          <div class="sticker-item" onclick="addSticker('🌟')">🌟</div>
+          <div class="sticker-item" onclick="addSticker('🎯')">🎯</div>
+          <div class="sticker-item" onclick="addSticker('💡')">💡</div>
+          <div class="sticker-item" onclick="addSticker('🎭')">🎭</div>
+          <div class="sticker-item" onclick="addSticker('📱')">📱</div>
+          <div class="sticker-item" onclick="addSticker('💻')">💻</div>
+          <div class="sticker-item" onclick="addSticker('🎮')">🎮</div>
+          <div class="sticker-item" onclick="addSticker('📸')">📸</div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <h4>Stiker sozlamalari</h4>
+        <div class="form-group">
+          <label>O'lcham</label>
+          <input type="range" id="stickerSize" min="20" max="200" value="60">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSITIONS PANEL -->
+  <div class="panel" id="panel-transitions">
+    <div class="panel-header">O'tish effektlari</div>
+    <div class="panel-body">
+      <div class="panel-section">
+        <h4>O'tish turlari</h4>
+        <div class="transitions-grid">
+          <div class="transition-item active" onclick="setTransition('none', this)">Yo'q</div>
+          <div class="transition-item" onclick="setTransition('fade', this)">Fade</div>
+          <div class="transition-item" onclick="setTransition('slideLeft', this)">← Slide</div>
+          <div class="transition-item" onclick="setTransition('slideRight', this)">Slide →</div>
+          <div class="transition-item" onclick="setTransition('slideUp', this)">↑ Slide</div>
+          <div class="transition-item" onclick="setTransition('zoom', this)">Zoom</div>
+          <div class="transition-item" onclick="setTransition('wipe', this)">Wipe</div>
+          <div class="transition-item" onclick="setTransition('blur', this)">Blur</div>
+        </div>
+      </div>
+      <div class="panel-section">
+        <h4>Davomiyligi</h4>
+        <div class="form-group">
+          <label>Soniya</label>
+          <input type="range" id="transitionDuration" min="0.1" max="3" step="0.1" value="0.5" oninput="document.getElementById('transDurVal').textContent=this.value+'s'">
+          <span id="transDurVal" style="font-size:12px;color:var(--accent2);">0.5s</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYERS PANEL -->
+  <div class="panel" id="panel-layers">
+    <div class="panel-header">Qatlamlar</div>
+    <div class="panel-body">
+      <div id="layersList"></div>
+      <button class="btn btn-secondary btn-sm" style="width:100%;margin-top:10px;" onclick="addEmptyLayer()">+ Bo'sh qo'shish</button>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <div class="preview-area" id="previewArea">
+      <div class="preview-container" id="previewContainer">
+        <canvas id="videoCanvas" width="1280" height="720"></canvas>
+        <video id="mainVideo" crossorigin="anonymous"></video>
+      </div>
+      <div class="drop-zone" id="mainDropZone" onclick="document.getElementById('fileInput').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>Video faylni bu yerga tashlang</p>
+        <p class="browse">yoki tanlash uchun bosing</p>
+      </div>
+    </div>
+
+    <!-- PLAYBACK -->
+    <div class="playback-controls">
+      <button class="btn btn-sm btn-secondary" onclick="skipBackward()">⏮</button>
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="btn btn-sm btn-secondary" onclick="skipForward()">⏭</button>
+      <span class="time-display" id="timeDisplay">00:00 / 00:00</span>
+      <select class="speed-select" id="speedSelect" onchange="changeSpeed(this.value)">
+        <option value="0.25">0.25x</option>
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2x</option>
+      </select>
+      <button class="btn btn-sm btn-secondary" onclick="splitClip()">✂️ Kesish</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteSelected()">🗑️ O'chirish</button>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline-area">
+      <div class="timeline-toolbar">
+        <button class="btn btn-sm btn-secondary" onclick="addTrack('video')">+ Video trek</button>
+        <button class="btn btn-sm btn-secondary" onclick="addTrack('audio')">+ Audio trek</button>
+        <button class="btn btn-sm btn-secondary" onclick="addTrack('text')">+ Matn trek</button>
+        <div class="timeline-zoom">
+          <span style="font-size:11px;color:var(--text-dim);">🔍</span>
+          <input type="range" min="1" max="10" value="3" id="zoomSlider" oninput="updateTimelineZoom()">
+        </div>
+      </div>
+      <div class="timeline-tracks" id="timelineTracks">
+        <div class="timeline-ruler" id="timelineRuler">
+          <div class="ruler-marks" id="rulerMarks"></div>
+        </div>
+        <div id="tracksContainer"></div>
+        <div class="playhead" id="playhead" style="left:80px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR - PROPERTIES -->
+  <div class="sidebar-right" id="propertiesPanel">
+    <div class="prop-section">
+      <h4>Loyiha sozlamalari</h4>
+      <div class="prop-row">
+        <label>Kenglik</label>
+        <input type="number" id="projWidth" value="1280" onchange="updateCanvasSize()">
+      </div>
+      <div class="prop-row">
+        <label>Balandlik</label>
+        <input type="number" id="projHeight" value="720" onchange="updateCanvasSize()">
+      </div>
+      <div class="prop-row">
+        <label>FPS</label>
+        <select id="projFps">
+          <option value="24">24</option>
+          <option value="30" selected>30</option>
+          <option value="60">60</option>
+        </select>
+      </div>
+    </div>
+    <div class="prop-section">
+      <h4>Video pozitsiyasi</h4>
+      <div class="prop-row">
+        <label>X</label>
+        <input type="range" id="videoX" min="-500" max="500" value="0" oninput="updateVideoPosition()">
+      </div>
+      <div class="prop-row">
+        <label>Y</label>
+        <input type="range" id="videoY" min="-500" max="500" value="0" oninput="updateVideoPosition()">
+      </div>
+      <div class="prop-row">
+        <label>Masshtab</label>
+        <input type="range" id="videoScale" min="10" max="300" value="100" oninput="updateVideoPosition()">
+      </div>
+      <div class="prop-row">
+        <label>Aylantirish</label>
+        <input type="range" id="videoRotation" min="0" max="360" value="0" oninput="updateVideoPosition()">
+      </div>
+    </div>
+    <div class="prop-section">
+      <h4>Opacity</h4>
+      <div class="prop-row">
+        <label>Shaffoflik</label>
+        <input type="range" id="videoOpacity" min="0" max="100" value="100" oninput="updateVideoPosition()">
+      </div>
+    </div>
+    <div class="prop-section">
+      <h4>Fon rangi</h4>
+      <div class="color-row">
+        <input type="color" id="bgColor" value="#000000" oninput="updateBgColor()">
+        <span style="font-size:12px;" id="bgColorVal">#000000</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <h3>📥 Video Eksport</h3>
+    <div class="export-options">
+      <div class="export-option selected" onclick="selectExport(this, 'webm')">
+        <span class="icon">🎬</span>
+        <div class="info">
+          <h5>WebM (VP9)</h5>
+          <p>Yuqori sifat, kichik fayl hajmi</p>
+        </div>
+      </div>
+      <div class="export-option" onclick="selectExport(this, 'mp4')">
+        <span class="icon">📹</span>
+        <div class="info">
+          <h5>MP4 (H.264)</h5>
+          <p>Keng qo'llab-quvvatlanadigan format</p>
+        </div>
+      </div>
+      <div class="export-option" onclick="selectExport(this, 'gif')">
+        <span class="icon">🖼️</span>
+        <div class="info">
+          <h5>GIF</h5>
+          <p>Animatsiya uchun, kichik o'lcham</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="prop-row">
+        <label>Sifat</label>
+        <select id="exportQuality">
+          <option value="high">Yuqori (8 Mbps)</option>
+          <option value="medium" selected>O'rta (4 Mbps)</option>
+          <option value="low">Past (2 Mbps)</option>
+        </select>
+      </div>
+    </div>
+    <div class="progress-bar" id="exportProgress" style="display:none;">
+      <div class="progress-fill" id="exportProgressFill" style="width:0%"></div>
+    </div>
+    <p id="exportStatus" style="font-size:12px;color:var(--text-dim);margin-top:8px;"></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeExportModal()">Bekor qilish</button>
+      <button class="btn btn-success" id="exportBtn" onclick="startExport()">Eksport boshlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div class="context-menu" id="contextMenu">
+  <div class="context-item" onclick="contextAction('cut')">✂️ Kesish</div>
+  <div class="context-item" onclick="contextAction('copy')">📋 Nusxa olish</div>
+  <div class="context-item" onclick="contextAction('paste')">📌 Joylashtirish</div>
+  <div class="context-divider"></div>
+  <div class="context-item" onclick="contextAction('delete')">🗑️ O'chirish</div>
+  <div class="context-item" onclick="contextAction('duplicate')">📑 Takrorlash</div>
+  <div class="context-divider"></div>
+  <div class="context-item" onclick="contextAction('speed')">⚡ Tezlik o'zgartirish</div>
+  <div class="context-item" onclick="contextAction('split')">✂️ Ikki qismga bo'lish</div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ===== APP STATE =====
+const state = {
+  videoFile: null,
+  videoURL: null,
+  clips: [],
+  audioClips: [],
+  textOverlays: [],
+  stickers: [],
+  tracks: [
+    { id: 'video-1', type: 'video', name: 'Video 1', clips: [] },
+    { id: 'audio-1', type: 'audio', name: 'Audio 1', clips: [] },
+    { id: 'text-1', type: 'text', name: 'Matn 1', clips: [] }
+  ],
+  currentFilter: 'none',
+  currentTransition: 'none',
+  transitionDuration: 0.5,
+  isPlaying: false,
+  currentTime: 0,
+  duration: 0,
+  zoom: 3,
+  pixelsPerSecond: 60,
+  selectedClip: null,
+  exportFormat: 'webm',
+  isExporting: false,
+  undoStack: [],
+  redoStack: [],
+  bgClip: [],
+  bgAlpha: [],
+  animFrame: null,
+  canvas: null,
+  ctx: null,
+  videoElement: null,
+  audioElement: null,
+  textBold: false,
+  textItalic: false,
+  textStroke: false,
+  customFilter: { brightness: 100, contrast: 100, saturate: 100, hue: 0 }
+};
+
+// ===== INIT =====
+window.addEventListener('DOMContentLoaded', () => {
+  state.canvas = document.getElementById('videoCanvas');
+  state.ctx = state.canvas.getContext('2d');
+  state.videoElement = document.getElementById('mainVideo');
+
+  initDropZone();
+  initTimeline();
+  initCanvas();
+  updateRuler();
+  updateLayersList();
+  updateMediaList();
+});
+
+// ===== INIT DROP ZONE =====
+function initDropZone() {
+  const dz = document.getElementById('mainDropZone');
+  const fdz = document.getElementById('dropZone');
+
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
+    document.body.addEventListener(evt, e => { e.preventDefault(); e.stopPropagation(); });
+  });
+
+  document.body.addEventListener('dragenter', () => {
+    dz.style.display = 'flex';
+    fdz.classList.add('dragover');
+  });
+
+  document.body.addEventListener('drop', e => {
+    const files = e.dataTransfer.files;
+    if (files.length > 0) handleFile(files[0]);
+    dz.style.display = '';
+    fdz.classList.remove('dragover');
+  });
+}
+
+// ===== FILE HANDLING =====
+function handleFileUpload(e) {
+  Array.from(e.target.files).forEach(file => handleFile(file));
+}
+
+function handleFile(file) {
+  const url = URL.createObjectURL(file);
+  const isVideo = file.type.startsWith('video');
+  const isAudio = file.type.startsWith('audio');
+  const isImage = file.type.startsWith('image');
+
+  if (isVideo) {
+    state.videoFile = file;
+    state.videoURL = url;
+    state.videoElement.src = url;
+
+    state.videoElement.onloadedmetadata = () => {
+      state.duration = state.videoElement.duration;
+      document.getElementById('mainDropZone').style.display = 'none';
+      showToast('Video yuklandi: ' + file.name, 'success');
+      addClipToTimeline('video', file.name, 0, state.duration);
+      updateMediaList();
+      updateRuler();
+      renderFrame();
+    };
+  } else if (isAudio) {
+    showToast('Audio yuklandi: ' + file.name, 'success');
+    addClipToTimeline('audio', file.name, 0, 10);
+    if (!state.audioElement) {
+      state.audioElement = new Audio(url);
+    } else {
+      state.audioElement.src = url;
+    }
+    updateMediaList();
+  } else if (isImage) {
+    showToast('Rasm yuklandi: ' + file.name, 'success');
+    addClipToTimeline('video', file.name, 0, 5);
+    updateMediaList();
+  }
+}
+
+function handleAudioUpload(e) {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+}
+
+// ===== MEDIA LIST =====
+function updateMediaList() {
+  const list = document.getElementById('mediaList');
+  if (!list) return;
+  list.innerHTML = '';
+
+  if (state.videoFile) {
+    const item = document.createElement('div');
+    item.className = 'layer-item';
+    item.innerHTML = `
+      <span class="layer-icon">🎬</span>
+      <span class="layer-name">${state.videoFile.name}</span>
+      <span style="font-size:10px;color:var(--text-dim);">${formatTime(state.duration)}</span>
+    `;
+    list.appendChild(item);
+  }
+
+  state.textOverlays.forEach((t, i) => {
+    const item = document.createElement('div');
+    item.className = 'layer-item';
+    item.innerHTML = `
+      <span class="layer-icon">📝</span>
+      <span class="layer-name">${t.text.substring(0, 15)}</span>
+      <span class="layer-actions">
+        <button onclick="removeTextOverlay(${i})">✕</button>
+      </span>
+    `;
+    list.appendChild(item);
+  });
+
+  state.stickers.forEach((s, i) => {
+    const item = document.createElement('div');
+    item.className = 'layer-item';
+    item.innerHTML = `
+      <span class="layer-icon">${s.emoji}</span>
+      <span class="layer-name">Stiker</span>
+      <span class="layer-actions">
+        <button onclick="removeSticker(${i})">✕</button>
+      </span>
+    `;
+    list.appendChild(item);
+  });
+}
+
+// ===== CANVAS RENDERING =====
+function initCanvas() {
+  state.canvas.width = 1280;
+  state.canvas.height = 720;
+  drawEmptyCanvas();
+}
+
+function drawEmptyCanvas() {
+  const ctx = state.ctx;
+  ctx.fillStyle = document.getElementById('bgColor').value;
+  ctx.fillRect(0, 0, state.canvas.width, state.canvas.height);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < state.canvas.width; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, state.canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < state.canvas.height; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(state.canvas.width, y); ctx.stroke();
+  }
+
+  // Center crosshair
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+  ctx.beginPath();
+  ctx.moveTo(state.canvas.width/2 - 20, state.canvas.height/2);
+  ctx.lineTo(state.canvas.width/2 + 20, state.canvas.height/2);
+  ctx.moveTo(state.canvas.width/2, state.canvas.height/2 - 20);
+  ctx.lineTo(state.canvas.width/2, state.canvas.height/2 + 20);
+  ctx.stroke();
+}
+
+function renderFrame() {
+  const ctx = state.ctx;
+  const w = state.canvas.width;
+  const h = state.canvas.height;
+
+  // Background
+  ctx.fillStyle = document.getElementById('bgColor').value;
+  ctx.fillRect(0, 0, w, h);
+
+  // Apply filter
+  let filterStr = state.currentFilter;
+  if (filterStr === 'none' || !filterStr) {
+    const cf = state.customFilter;
+    filterStr = `brightness(${cf.brightness}%) contrast(${cf.contrast}%) saturate(${cf.saturate}%) hue-rotate(${cf.hue}deg)`;
+  }
+  ctx.filter = filterStr;
+
+  // Draw video
+  const video = state.videoElement;
+  if (video.readyState >= 2 && state.videoFile) {
+    const scale = parseInt(document.getElementById('videoScale').value) / 100;
+    const posX = parseInt(document.getElementById('videoX').value);
+    const posY = parseInt(document.getElementById('videoY').value);
+    const rotation = parseInt(document.getElementById('videoRotation').value);
+    const opacity = parseInt(document.getElementById('videoOpacity').value) / 100;
+
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.translate(w/2 + posX, h/2 + posY);
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.scale(scale, scale);
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const aspect = vw / vh;
+
+    let drawW, drawH;
+    if (vw > vh) {
+      drawW = w * 0.9;
+      drawH = drawW / aspect;
+    } else {
+      drawH = h * 0.9;
+      drawW = drawH * aspect;
+    }
+
+    ctx.drawImage(video, -drawW/2, -drawH/2, drawW, drawH);
+    ctx.restore();
+  }
+
+  ctx.filter = 'none';
+
+  // Draw text overlays
+  state.textOverlays.forEach(t => {
+    if (state.currentTime >= t.start && state.currentTime <= t.end) {
+      ctx.save();
+      let fontStr = '';
+      if (t.italic) fontStr += 'italic ';
+      if (t.bold) fontStr += 'bold ';
+      fontStr += t.size + 'px ' + t.font;
+      ctx.font = fontStr;
+      ctx.fillStyle = t.color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (t.stroke) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+        ctx.lineWidth = 3;
+        ctx.strokeText(t.text, t.x || w/2, t.y || h/2);
+      }
+      ctx.fillText(t.text, t.x || w/2, t.y || h/2);
+      ctx.restore();
+    }
+  });
+
+  // Draw stickers
+  state.stickers.forEach(s => {
+    if (state.currentTime >= s.start && state.currentTime <= s.end) {
+      ctx.save();
+      ctx.font = s.size + 'px serif';
+      ctx.fillText(s.emoji, s.x || w/2, s.y || h/2);
+      ctx.restore();
+    }
+  });
+
+  // Transition effect
+  if (state.currentTransition !== 'none') {
+    applyTransition(ctx, w, h);
+  }
+
+  updateTimeDisplay();
+}
+
+function applyTransition(ctx, w, h) {
+  const trans = state.currentTransition;
+  const dur = state.transitionDuration;
+  const progress = state.currentTime < dur ? state.currentTime / dur :
+                   state.currentTime > state.duration - dur ? (state.duration - state.currentTime) / dur : 1;
+
+  ctx.save();
+  switch(trans) {
+    case 'fade':
+      ctx.fillStyle = `rgba(0,0,0,${1 - progress})`;
+      ctx.fillRect(0, 0, w, h);
+      break;
+    case 'zoom':
+      ctx.globalAlpha = progress;
+      break;
+    case 'blur':
+      ctx.filter = `blur(${(1 - progress) * 20}px)`;
+      break;
+  }
+  ctx.restore();
+}
+
+// ===== ANIMATION LOOP =====
+function startAnimation() {
+  function loop() {
+    if (state.isPlaying && state.videoElement) {
+      renderFrame();
+    }
+    state.animFrame = requestAnimationFrame(loop);
+  }
+  loop();
+}
+startAnimation();
+
+// ===== PLAYBACK =====
+function togglePlay() {
+  const video = state.videoElement;
+  if (!state.videoURL) {
+    showToast('Avval video yuklang!', 'error');
+    return;
+  }
+
+  if (state.isPlaying) {
+    video.pause();
+    state.isPlaying = false;
+    document.getElementById('playBtn').textContent = '▶';
+  } else {
+    video.play();
+    state.isPlaying = true;
+    document.getElementById('playBtn').textContent = '⏸';
+
+    video.ontimeupdate = () => {
+      state.currentTime = video.currentTime;
+      updatePlayhead();
+      renderFrame();
+    };
+
+    video.onended = () => {
+      state.isPlaying = false;
+      document.getElementById('playBtn').textContent = '▶';
+      state.currentTime = 0;
+      updatePlayhead();
+    };
+  }
+}
+
+function skipForward() {
+  if (state.videoElement) {
+    state.videoElement.currentTime = Math.min(state.videoElement.currentTime + 5, state.duration);
+    state.currentTime = state.videoElement.currentTime;
+    updatePlayhead();
+    renderFrame();
+  }
+}
+
+function skipBackward() {
+  if (state.videoElement) {
+    state.videoElement.currentTime = Math.max(state.videoElement.currentTime - 5, 0);
+    state.currentTime = state.videoElement.currentTime;
+    updatePlayhead();
+    renderFrame();
+  }
+}
+
+function changeSpeed(speed) {
+  if (state.videoElement) {
+    state.videoElement.playbackRate = parseFloat(speed);
+    showToast('Tezlik: ' + speed + 'x', 'info');
+  }
+}
+
+function updateTimeDisplay() {
+  const current = formatTime(state.currentTime);
+  const total = formatTime(state.duration || 0);
+  document.getElementById('timeDisplay').textContent = current + ' / ' + total;
+}
+
+function formatTime(sec) {
+  if (!sec || isNaN(sec)) return '00:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  const ms = Math.floor((sec % 1) * 10);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+// ===== TIMELINE =====
+function initTimeline() {
+  updateTracks();
+}
+
+function updateTracks() {
+  const container = document.getElementById('tracksContainer');
+  container.innerHTML = '';
+
+  state.tracks.forEach(track => {
+    const trackEl = document.createElement('div');
+    trackEl.className = 'track';
+    trackEl.dataset.trackId = track.id;
+
+    trackEl.innerHTML = `
+      <div class="track-label">
+        ${track.type === 'video' ? '🎬' : track.type === 'audio' ? '🎵' : '📝'}
+        ${track.name}
+      </div>
+      <div class="track-content" id="content-${track.id}">
+        ${track.clips.map((clip, i) => `
+          <div class="track-clip ${clip.type}-clip"
+               style="left:${clip.start * state.pixelsPerSecond}px;width:${(clip.end - clip.start) * state.pixelsPerSecond}px;"
+               onclick="selectClip('${track.id}', ${i})"
+               oncontextmenu="showContextMenu(event, '${track.id}', ${i})">
+            <div class="clip-handle left" onmousedown="startTrim(event, '${track.id}', ${i}, 'left')"></div>
+            ${clip.name}
+            <div class="clip-handle right" onmousedown="startTrim(event, '${track.id}', ${i}, 'right')"></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    container.appendChild(trackEl);
+  });
+
+  updatePlayhead();
+}
+
+function addClipToTimeline(type, name, start, end) {
+  const trackType = type === 'audio' ? 'audio' : type === 'text' ? 'text' : 'video';
+  let track = state.tracks.find(t => t.type === trackType);
+
+  if (!track) {
+    track = { id: trackType + '-' + Date.now(), type: trackType, name: trackType.charAt(0).toUpperCase() + trackType.slice(1), clips: [] };
+    state.tracks.push(track);
+  }
+
+  track.clips.push({
+    name: name,
+    type: trackType,
+    start: start,
+    end: end,
+    originalStart: start,
+    originalEnd: end
+  });
+
+  saveUndoState();
+  updateTracks();
+  updateLayersList();
+}
+
+function selectClip(trackId, clipIndex) {
+  state.selectedClip = { trackId, clipIndex };
+  document.querySelectorAll('.track-clip').forEach(el => el.style.outline = 'none');
+  const el = document.querySelector(`[id="content-${trackId}"] .track-clip:nth-child(${clipIndex + 1})`);
+  if (el) el.style.outline = '2px solid var(--accent3)';
+}
+
+function deleteSelected() {
+  if (!state.selectedClip) {
+    showToast('Avval klipni tanlang', 'error');
+    return;
+  }
+
+  const { trackId, clipIndex } = state.selectedClip;
+  const track = state.tracks.find(t => t.id === trackId);
+  if (track) {
+    track.clips.splice(clipIndex, 1);
+    state.selectedClip = null;
+    saveUndoState();
+    updateTracks();
+    updateLayersList();
+    showToast('Klip o\'chirildi', 'success');
+  }
+}
+
+function splitClip() {
+  if (!state.selectedClip || !state.videoElement) {
+    showToast('Avval klipni tanlang va videoni yuklang', 'error');
+    return;
+  }
+
+  const { trackId, clipIndex } = state.selectedClip;
+  const track = state.tracks.find(t => t.id === trackId);
+  const clip = track.clips[clipIndex];
+  const splitPoint = state.currentTime;
+
+  if (splitPoint > clip.start && splitPoint < clip.end) {
+    const clip1 = { ...clip, end: splitPoint };
+    const clip2 = { ...clip, start: splitPoint, name: clip.name + ' (2)' };
+    track.clips.splice(clipIndex, 1, clip1, clip2);
+    saveUndoState();
+    updateTracks();
+    showToast('Klip kesildi', 'success');
+  }
+}
+
+// ===== TRIM =====
+let isTrimming = false;
+let trimData = null;
+
+function startTrim(e, trackId, clipIndex, side) {
+  e.preventDefault();
+  e.stopPropagation();
+  isTrimming = true;
+  trimData = { trackId, clipIndex, side, startX: e.clientX };
+}
+
+document.addEventListener('mousemove', e => {
+  if (!isTrimming || !trimData) return;
+
+  const dx = e.clientX - trimData.startX;
+  const dt = dx / state.pixelsPerSecond;
+  const track = state.tracks.find(t => t.id === trimData.trackId);
+  const clip = track.clips[trimData.clipIndex];
+
+  if (trimData.side === 'left') {
+    clip.start = Math.max(clip.originalStart, Math.min(clip.originalEnd - 0.5, clip.start + dt));
+  } else {
+    clip.end = Math.max(clip.start + 0.5, Math.min(clip.originalEnd, clip.end + dt));
+  }
+
+  trimData.startX = e.clientX;
+  updateTracks();
+});
+
+document.addEventListener('mouseup', () => {
+  if (isTrimming) {
+    isTrimming = false;
+    trimData = null;
+    saveUndoState();
+  }
+});
+
+// ===== PLAYHEAD =====
+function updatePlayhead() {
+  const playhead = document.getElementById('playhead');
+  const offset = 80; // track label width
+  playhead.style.left = (offset + state.currentTime * state.pixelsPerSecond) + 'px';
+}
+
+// ===== RULER =====
+function updateRuler() {
+  const ruler = document.getElementById('rulerMarks');
+  ruler.innerHTML = '';
+  const totalWidth = Math.max(state.duration, 10) * state.pixelsPerSecond;
+  ruler.style.width = totalWidth + 'px';
+
+  for (let t = 0; t <= state.duration; t += 1) {
+    const mark = document.createElement('div');
+    mark.className = 'ruler-mark';
+    mark.style.left = (t * state.pixelsPerSecond) + 'px';
+    mark.textContent = formatTime(t);
+    ruler.appendChild(mark);
+  }
+}
+
+function updateTimelineZoom() {
+  const zoom = parseInt(document.getElementById('zoomSlider').value);
+  state.pixelsPerSecond = zoom * 20;
+  updateRuler();
+  updateTracks();
+}
+
+// ===== PANELS =====
+function switchPanel(panelName, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('panel-' + panelName).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== FILTERS =====
+function applyFilter(filter, el) {
+  state.currentFilter = filter;
+  document.querySelectorAll('.filter-item').forEach(f => f.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderFrame();
+}
+
+function updateCustomFilter() {
+  const b = document.getElementById('brightnessRange').value;
+  const c = document.getElementById('contrastRange').value;
+  const s = document.getElementById('saturateRange').value;
+  const h = document.getElementById('hueRange').value;
+
+  document.getElementById('brightnessVal').textContent = b + '%';
+  document.getElementById('contrastVal').textContent = c + '%';
+  document.getElementById('saturateVal').textContent = s + '%';
+  document.getElementById('hueVal').textContent = h + '°';
+
+  state.customFilter = { brightness: b, contrast: c, saturate: s, hue: h };
+  state.currentFilter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) hue-rotate(${h}deg)`;
+  renderFrame();
+}
+
+function resetFilters() {
+  state.currentFilter = 'none';
+  document.getElementById('brightnessRange').value = 100;
+  document.getElementById('contrastRange').value = 100;
+  document.getElementById('saturateRange').value = 100;
+  document.getElementById('hueRange').value = 0;
+  updateCustomFilter();
+  document.querySelectorAll('.filter-item').forEach(f => f.classList.remove('active'));
+  document.querySelector('.filter-item').classList.add('active');
+  showToast('Filtrlar tozalandi', 'info');
+}
+
+// ===== TEXT =====
+function addText(text, size, color) {
+  document.getElementById('textContent').value = text;
+  document.getElementById('textSize').value = size;
+  document.getElementById('textColor').value = color;
+  document.getElementById('textColorVal').textContent = color;
+}
+
+function updateTextProp() {
+  document.getElementById('textColorVal').textContent = document.getElementById('textColor').value;
+}
+
+function toggleBold() {
+  state.textBold = !state.textBold;
+  document.getElementById('btnBold').style.background = state.textBold ? 'var(--accent)' : '';
+}
+
+function toggleItalic() {
+  state.textItalic = !state.textItalic;
+  document.getElementById('btnItalic').style.background = state.textItalic ? 'var(--accent)' : '';
+}
+
+function toggleStroke() {
+  state.textStroke = !state.textStroke;
+  document.getElementById('btnStroke').style.background = state.textStroke ? 'var(--accent)' : '';
+}
+
+function applyTextToTimeline() {
+  const text = document.getElementById('textContent').value;
+  const size = parseInt(document.getElementById('textSize').value);
+  const color = document.getElementById('textColor').value;
+  const font = document.getElementById('textFont').value;
+  const anim = document.getElementById('textAnim').value;
+
+  if (!text) { showToast('Matn kiriting', 'error'); return; }
+
+  const overlay = {
+    text, size, color, font,
+    bold: state.textBold,
+    italic: state.textItalic,
+    stroke: state.textStroke,
+    animation: anim,
+    start: state.currentTime,
+    end: state.currentTime + 5,
+    x: state.canvas.width / 2,
+    y: state.canvas.height / 2
+  };
+
+  state.textOverlays.push(overlay);
+  addClipToTimeline('text', text.substring(0, 15), overlay.start, overlay.end);
+  updateMediaList();
+  renderFrame();
+  showToast('Matn qo\'shildi: ' + text, 'success');
+}
+
+function removeTextOverlay(index) {
+  state.textOverlays.splice(index, 1);
+  updateMediaList();
+  renderFrame();
+}
+
+// ===== STICKERS =====
+function addSticker(emoji) {
+  const size = parseInt(document.getElementById('stickerSize').value);
+  state.stickers.push({
+    emoji,
+    size,
+    start: state.currentTime,
+    end: state.currentTime + 3,
+    x: state.canvas.width / 2 + (Math.random() - 0.5) * 200,
+    y: state.canvas.height / 2 + (Math.random() - 0.5) * 200
+  });
+  updateMediaList();
+  renderFrame();
+  showToast('Stiker qo\'shildi: ' + emoji, 'success');
+}
+
+function removeSticker(index) {
+  state.stickers.splice(index, 1);
+  updateMediaList();
+  renderFrame();
+}
+
+// ===== TRANSITIONS =====
+function setTransition(trans, el) {
+  state.currentTransition = trans;
+  document.querySelectorAll('.transition-item').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+// ===== AUDIO =====
+function updateVolume() {
+  const vol = document.getElementById('videoVolume').value;
+  document.getElementById('videoVolumeVal').textContent = vol + '%';
+  if (state.videoElement) state.videoElement.volume = vol / 100;
+}
+
+function updateAudioVolume() {
+  const vol = document.getElementById('audioVolume').value;
+  document.getElementById('audioVolumeVal').textContent = vol + '%';
+  if (state.audioElement) state.audioElement.volume = vol / 100;
+}
+
+function muteVideo() {
+  if (state.videoElement) {
+    state.videoElement.muted = !state.videoElement.muted;
+    showToast(state.videoElement.muted ? 'Ovoz o\'chirildi' : 'Ovoz yoqildi', 'info');
+  }
+}
+
+function fadeInAudio() {
+  showToast('Fade In effekti qo\'shildi', 'success');
+}
+
+function fadeOutAudio() {
+  showToast('Fade Out effekti qo\'shildi', 'success');
+}
+
+// ===== LAYERS =====
+function updateLayersList() {
+  const list = document.getElementById('layersList');
+  if (!list) return;
+  list.innerHTML = '';
+
+  state.tracks.forEach((track, i) => {
+    const item = document.createElement('div');
+    item.className = 'layer-item';
+    item.innerHTML = `
+      <span class="layer-icon">${track.type === 'video' ? '🎬' : track.type === 'audio' ? '🎵' : '📝'}</span>
+      <span class="layer-name">${track.name}</span>
+      <span class="layer-actions">
+        <button onclick="moveLayer(${i}, -1)" title="Yuqoriga">↑</button>
+        <button onclick="moveLayer(${i}, 1)" title="Pastga">↓</button>
+        <button onclick="toggleLayerVisibility(${i})" title="Ko'rinish">👁</button>
+      </span>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function moveLayer(index, direction) {
+  const newIndex = index + direction;
+  if (newIndex < 0 || newIndex >= state.tracks.length) return;
+  [state.tracks[index], state.tracks[newIndex]] = [state.tracks[newIndex], state.tracks[index]];
+  updateTracks();
+  updateLayersList();
+}
+
+function toggleLayerVisibility(index) {
+  showToast('Qo\'shilma holati o\'zgartirildi', 'info');
+}
+
+function addEmptyLayer() {
+  const id = 'track-' + Date.now();
+  state.tracks.push({ id, type: 'video', name: 'Trekl ' + (state.tracks.length + 1), clips: [] });
+  updateTracks();
+  updateLayersList();
+  showToast('Yangi trek qo\'shildi', 'success');
+}
+
+// ===== PROPERTIES =====
+function updateCanvasSize() {
+  const w = parseInt(document.getElementById('projWidth').value);
+  const h = parseInt(document.getElementById('projHeight').value);
+  state.canvas.width = w;
+  state.canvas.height = h;
+  renderFrame();
+  showToast('Kanvas o\'lchami: ' + w + 'x' + h, 'info');
+}
+
+function updateVideoPosition() { renderFrame(); }
+
+function updateBgColor() {
+  document.getElementById('bgColorVal').textContent = document.getElementById('bgColor').value;
+  renderFrame();
+}
+
+// ===== UNDO/REDO =====
+function saveUndoState() {
+  state.undoStack.push(JSON.stringify({
+    tracks: state.tracks,
+    textOverlays: state.textOverlays,
+    stickers: state.stickers
+  }));
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  state.redoStack = [];
+}
+
+function undoAction() {
+  if (state.undoStack.length === 0) return;
+  state.redoStack.push(state.undoStack.pop());
+  const s = JSON.parse(state.undoStack[state.undoStack.length - 1] || '{}');
+  if (s.tracks) state.tracks = s.tracks;
+  if (s.textOverlays) state.textOverlays = s.textOverlays;
+  if (s.stickers) state.stickers = s.stickers;
+  updateTracks();
+  updateLayersList();
+  renderFrame();
+  showToast('Qaytarildi', 'info');
+}
+
+function redoAction() {
+  if (state.redoStack.length === 0) return;
+  const s = JSON.parse(state.redoStack.pop());
+  state.undoStack.push(JSON.stringify({
+    tracks: state.tracks,
+    textOverlays: state.textOverlays,
+    stickers: state.stickers
+  }));
+  if (s.tracks) state.tracks = s.tracks;
+  if (s.textOverlays) state.textOverlays = s.textOverlays;
+  if (s.stickers) state.stickers = s.stickers;
+  updateTracks();
+  updateLayersList();
+  renderFrame();
+  showToast('Oldinga qaytarildi', 'info');
+}
+
+// ===== CONTEXT MENU =====
+function showContextMenu(e, trackId, clipIndex) {
+  e.preventDefault();
+  const menu = document.getElementById('contextMenu');
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+  menu.classList.add('active');
+  state.selectedClip = { trackId, clipIndex };
+}
+
+document.addEventListener('click', () => {
+  document.getElementById('contextMenu').classList.remove('active');
+});
+
+function contextAction(action) {
+  document.getElementById('contextMenu').classList.remove('active');
+  switch(action) {
+    case 'delete': deleteSelected(); break;
+    case 'split': splitClip(); break;
+    case 'copy': showToast('Nusxa olindi', 'info'); break;
+    case 'paste': showToast('Joylashtirildi', 'info'); break;
+    case 'duplicate':
+      if (state.selectedClip) {
+        const { trackId, clipIndex } = state.selectedClip;
+        const track = state.tracks.find(t => t.id === trackId);
+        const clip = track.clips[clipIndex];
+        track.clips.push({ ...clip, name: clip.name + ' (copy)' });
+        updateTracks();
+        showToast('Klip takrorlandi', 'success');
+      }
+      break;
+    case 'speed':
+      const newSpeed = prompt('Tezlik kiriting (0.25 - 4):', '1');
+      if (newSpeed && state.videoElement) {
+        state.videoElement.playbackRate = parseFloat(newSpeed);
+        showToast('Tezlik: ' + newSpeed + 'x', 'info');
+      }
+      break;
+    case 'cut': splitClip(); break;
+  }
+}
+
+// ===== TRACK MANAGEMENT =====
+function addTrack(type) {
+  const id = type + '-' + Date.now();
+  state.tracks.push({ id, type, name: type.charAt(0).toUpperCase() + type.slice(1) + ' ' + (state.tracks.filter(t => t.type === type).length + 1), clips: [] });
+  updateTracks();
+  updateLayersList();
+  showToast('Yangi ' + type + ' trek qo\'shildi', 'success');
+}
+
+// ===== EXPORT =====
+function showExportModal() {
+  document.getElementById('exportModal').classList.add('active');
+}
+
+function closeExportModal() {
+  document.getElementById('exportModal').classList.remove('active');
+}
+
+function selectExport(el, format) {
+  document.querySelectorAll('.export-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.exportFormat = format;
+}
+
+async function startExport() {
+  if (state.isExporting) return;
+  state.isExporting = true;
+
+  const btn = document.getElementById('exportBtn');
+  btn.textContent = '⏳ Eksport qilinmoqda...';
+  btn.disabled = true;
+
+  const progressBar = document.getElementById('exportProgress');
+  const progressFill = document.getElementById('exportProgressFill');
+  const status = document.getElementById('exportStatus');
+
+  progressBar.style.display = 'block';
+  status.textContent = 'Render tayyorlanmoqda...';
+
+  try {
+    const canvas = state.canvas;
+    const stream = canvas.captureStream(30);
+
+    // Add audio if available
+    if (state.videoElement && !state.videoElement.muted) {
+      try {
+        const audioCtx = new AudioContext();
+        const source = audioCtx.createMediaElementSource(state.videoElement);
+        const dest = audioCtx.createMediaStreamDestination();
+        source.connect(dest);
+        source.connect(audioCtx.destination);
+        dest.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+      } catch(e) { /* audio not available */ }
+    }
+
+    const quality = document.getElementById('exportQuality').value;
+    const bitrates = { high: 8000000, medium: 4000000, low: 2000000 };
+    const bitrate = bitrates[quality];
+
+    const mimeType = 'video/webm;codecs=vp9';
+    const recorder = new MediaRecorder(stream, {
+      mimeType: MediaRecorder.isTypeSupported(mimeType) ? mimeType : 'video/webm',
+      videoBitsPerSecond: bitrate
+    });
+
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'VideoCreator_' + Date.now() + '.webm';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      state.isExporting = false;
+      btn.textContent = 'Eksport boshlash';
+      btn.disabled = false;
+      progressBar.style.display = 'none';
+      status.textContent = '✅ Eksport muvaffaqiyatli yakunlandi!';
+      showToast('Video muvaffaqiyatli eksport qilindi!', 'success');
+      closeExportModal();
+    };
+
+    // Start recording
+    recorder.start(100);
+
+    // Play video from start
+    state.videoElement.currentTime = 0;
+    await state.videoElement.play();
+    state.isPlaying = true;
+
+    // Track progress
+    const totalDuration = state.duration;
+    const progressInterval = setInterval(() => {
+      const progress = (state.videoElement.currentTime / totalDuration) * 100;
+      progressFill.style.width = Math.min(progress, 100) + '%';
+      status.textContent = `Eksport: ${Math.round(progress)}% - ${formatTime(state.videoElement.currentTime)} / ${formatTime(totalDuration)}`;
+    }, 100);
+
+    state.videoElement.onended = () => {
+      clearInterval(progressInterval);
+      recorder.stop();
+      state.isPlaying = false;
+    };
+
+  } catch (err) {
+    console.error(err);
+    state.isExporting = false;
+    btn.textContent = 'Eksport boshlash';
+    btn.disabled = false;
+    progressBar.style.display = 'none';
+    status.textContent = '❌ Xatolik: ' + err.message;
+    showToast('Eksport xatoligi!', 'error');
+  }
+}
+
+function renderAndExport() {
+  if (!state.videoURL) {
+    showToast('Avval video yuklang!', 'error');
+    return;
+  }
+  showExportModal();
+}
+
+// ===== TOAST =====
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  toast.innerHTML = `${icons[type] || 'ℹ️'} ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+
+  switch(e.key) {
+    case ' ':
+      e.preventDefault();
+      togglePlay();
+      break;
+    case 'Delete':
+      deleteSelected();
+      break;
+    case 'z':
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); undoAction(); }
+      break;
+    case 'y':
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); redoAction(); }
+      break;
+    case 'ArrowLeft':
+      skipBackward();
+      break;
+    case 'ArrowRight':
+      skipForward();
+      break;
+  }
+});
+
+// ===== TIMELINE CLICK TO SEEK =====
+document.addEventListener('click', e => {
+  const trackContent = e.target.closest('.track-content');
+  if (trackContent && state.videoElement) {
+    const rect = trackContent.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const time = x / state.pixelsPerSecond;
+    state.videoElement.currentTime = Math.max(0, Math.min(time, state.duration));
+    state.currentTime = state.videoElement.currentTime;
+    updatePlayhead();
+    renderFrame();
+  }
+});
+
+// Initial render
+setTimeout(() => {
+  drawEmptyCanvas();
+  showToast('VideoCreator tayyor! Video yuklash uchun faylni tashlang 🎬', 'info');
+}, 100);
+</script>
+</body>
+</html>
